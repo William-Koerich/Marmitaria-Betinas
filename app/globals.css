@@ -1,0 +1,25 @@
+@import "tailwindcss";
+
+/* 🎨 Cores e fontes do site — mude aqui para trocar a identidade visual */
+@theme {
+  --color-creme: #fdf6ec;
+  --color-creme-escuro: #f5e8d3;
+  --color-tomate: #c2410c;
+  --color-tomate-escuro: #9a3412;
+  --color-oliva: #4d7c0f;
+  --color-cafe: #3b2416;
+  --color-cafe-claro: #7c5a45;
+
+  --font-titulo: "Fraunces", Georgia, serif;
+  --font-texto: "Nunito", system-ui, sans-serif;
+}
+
+body {
+  background: var(--color-creme);
+  color: var(--color-cafe);
+  font-family: var(--font-texto);
+}
+
+h1, h2, h3 {
+  font-family: var(--font-titulo);
+}

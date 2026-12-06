@@ -1,0 +1,218 @@
+"use client";
+
+import { useState } from "react";
+import { useCarrinho } from "./CarrinhoContext";
+import Quantidade from "./Quantidade";
+import { config } from "@/data/cardapio";
+import { formatarPreco, linkWhatsApp } from "@/lib/utils";
+
+const pagamentos = ["Pix", "Dinheiro", "Cartão (na entrega)"];
+
+export default function Carrinho() {
+  const { itens, alterarQuantidade, remover, limpar, total, aberto, setAberto } = useCarrinho();
+  const [nome, setNome] = useState("");
+  const [entrega, setEntrega] = useState<"entrega" | "retirada">("entrega");
+  const [endereco, setEndereco] = useState("");
+  const [pagamento, setPagamento] = useState(pagamentos[0]);
+  const [troco, setTroco] = useState("");
+  const [obs, setObs] = useState("");
+  const [erro, setErro] = useState("");
+
+  const taxa = entrega === "entrega" ? config.taxaEntrega : 0;
+  const totalFinal = total + taxa;
+
+  const marmitas = itens.filter((i) => i.tipo === "marmita");
+  const pratos = itens.filter((i) => i.tipo === "prato");
+
+  function enviar() {
+    if (!nome.trim()) return setErro("Por favor, informe seu nome.");
+    if (entrega === "entrega" && !endereco.trim()) return setErro("Informe o endereço de entrega.");
+    setErro("");
+
+    const linhas: string[] = [];
+    linhas.push(`*🍲 NOVO PEDIDO — ${config.nome}*`);
+    linhas.push("");
+    linhas.push(`*Nome:* ${nome}`);
+
+    if (marmitas.length) {
+      linhas.push("");
+      linhas.push("*🍱 MARMITAS*");
+      marmitas.forEach((i) =>
+        linhas.push(`• ${i.quantidade}x ${i.nome}\n   _${i.detalhe}_ — ${formatarPreco(i.preco * i.quantidade)}`)
+      );
+    }
+    if (pratos.length) {
+      linhas.push("");
+      linhas.push("*🍰 PRATOS / DOCES*");
+      pratos.forEach((i) =>
+        linhas.push(`• ${i.quantidade} ${i.detalhe} — ${i.nome} — ${formatarPreco(i.preco * i.quantidade)}`)
+      );
+    }
+
+    linhas.push("");
+    linhas.push(`Subtotal: ${formatarPreco(total)}`);
+    if (taxa > 0) linhas.push(`Taxa de entrega: ${formatarPreco(taxa)}`);
+    linhas.push(`*TOTAL: ${formatarPreco(totalFinal)}*`);
+    linhas.push("");
+    linhas.push(entrega === "entrega" ? `*🛵 Entrega:* ${endereco}` : "*🏠 Retirada no local*");
+    linhas.push(`*💳 Pagamento:* ${pagamento}${pagamento === "Dinheiro" && troco ? ` (troco para ${troco})` : ""}`);
+    if (obs.trim()) linhas.push(`*📝 Observações:* ${obs}`);
+
+    window.open(linkWhatsApp(linhas.join("\n")), "_blank");
+  }
+
+  if (!aberto) return null;
+
+  return (
+    <div className="fixed inset-0 z-50 flex justify-end">
+      <div className="absolute inset-0 bg-black/40" onClick={() => setAberto(false)} />
+
+      <aside className="relative w-full max-w-md h-full bg-creme shadow-2xl flex flex-col">
+        <div className="flex items-center justify-between px-5 h-16 border-b border-creme-escuro">
+          <h2 className="text-2xl font-extrabold">Meu pedido</h2>
+          <button
+            onClick={() => setAberto(false)}
+            className="w-10 h-10 rounded-full hover:bg-creme-escuro text-xl"
+            aria-label="Fechar"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5">
+          {itens.length === 0 ? (
+            <div className="text-center py-16">
+              <p className="text-5xl mb-3">🍽️</p>
+              <p className="font-bold">Seu pedido está vazio</p>
+              <p className="text-cafe-claro text-sm mt-1">Escolha suas marmitas, salgados ou doces.</p>
+            </div>
+          ) : (
+            <>
+              <ul className="space-y-3">
+                {itens.map((i) => (
+                  <li key={i.chave} className="bg-white rounded-2xl p-3 shadow-sm">
+                    <div className="flex justify-between gap-2">
+                      <div>
+                        <p className="font-bold leading-tight">{i.nome}</p>
+                        <p className="text-xs text-cafe-claro">{i.detalhe}</p>
+                      </div>
+                      <button
+                        onClick={() => remover(i.chave)}
+                        className="text-xs text-tomate font-bold h-fit"
+                      >
+                        remover
+                      </button>
+                    </div>
+                    <div className="flex items-center justify-between mt-2">
+                      <Quantidade pequeno valor={i.quantidade} onChange={(v) => alterarQuantidade(i.chave, v)} />
+                      <span className="font-extrabold">{formatarPreco(i.preco * i.quantidade)}</span>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+
+              <button onClick={limpar} className="text-sm text-cafe-claro underline">
+                Limpar pedido
+              </button>
+
+              {/* Dados do cliente */}
+              <div className="space-y-3 border-t border-creme-escuro pt-4">
+                <label className="block">
+                  <span className="text-sm font-bold">Seu nome *</span>
+                  <input
+                    value={nome}
+                    onChange={(e) => setNome(e.target.value)}
+                    className="mt-1 w-full rounded-xl border border-creme-escuro bg-white px-3 py-2.5 outline-tomate"
+                    placeholder="Como podemos te chamar?"
+                  />
+                </label>
+
+                <div className="grid grid-cols-2 gap-2">
+                  {(["entrega", "retirada"] as const).map((op) => (
+                    <button
+                      key={op}
+                      type="button"
+                      onClick={() => setEntrega(op)}
+                      className={`rounded-xl py-2.5 font-bold border-2 transition ${
+                        entrega === op ? "border-tomate bg-tomate/10 text-tomate" : "border-creme-escuro bg-white"
+                      }`}
+                    >
+                      {op === "entrega" ? "🛵 Entrega" : "🏠 Retirar"}
+                    </button>
+                  ))}
+                </div>
+
+                {entrega === "entrega" && (
+                  <label className="block">
+                    <span className="text-sm font-bold">Endereço *</span>
+                    <input
+                      value={endereco}
+                      onChange={(e) => setEndereco(e.target.value)}
+                      className="mt-1 w-full rounded-xl border border-creme-escuro bg-white px-3 py-2.5 outline-tomate"
+                      placeholder="Rua, número, bairro"
+                    />
+                  </label>
+                )}
+
+                <label className="block">
+                  <span className="text-sm font-bold">Pagamento</span>
+                  <select
+                    value={pagamento}
+                    onChange={(e) => setPagamento(e.target.value)}
+                    className="mt-1 w-full rounded-xl border border-creme-escuro bg-white px-3 py-2.5"
+                  >
+                    {pagamentos.map((p) => (
+                      <option key={p}>{p}</option>
+                    ))}
+                  </select>
+                </label>
+
+                {pagamento === "Dinheiro" && (
+                  <input
+                    value={troco}
+                    onChange={(e) => setTroco(e.target.value)}
+                    className="w-full rounded-xl border border-creme-escuro bg-white px-3 py-2.5"
+                    placeholder="Troco para quanto? (opcional)"
+                  />
+                )}
+
+                <label className="block">
+                  <span className="text-sm font-bold">Observações</span>
+                  <textarea
+                    value={obs}
+                    onChange={(e) => setObs(e.target.value)}
+                    rows={2}
+                    className="mt-1 w-full rounded-xl border border-creme-escuro bg-white px-3 py-2.5"
+                    placeholder="Ex: sem cebola, horário de entrega..."
+                  />
+                </label>
+              </div>
+            </>
+          )}
+        </div>
+
+        {itens.length > 0 && (
+          <div className="border-t border-creme-escuro p-5 bg-white space-y-2">
+            {taxa > 0 && (
+              <div className="flex justify-between text-sm text-cafe-claro">
+                <span>Taxa de entrega</span>
+                <span>{formatarPreco(taxa)}</span>
+              </div>
+            )}
+            <div className="flex justify-between text-lg font-extrabold">
+              <span>Total</span>
+              <span>{formatarPreco(totalFinal)}</span>
+            </div>
+            {erro && <p className="text-sm text-tomate font-bold">{erro}</p>}
+            <button
+              onClick={enviar}
+              className="w-full rounded-full bg-[#25D366] text-white font-extrabold py-3.5 text-lg hover:brightness-95 transition"
+            >
+              💬 Enviar pedido no WhatsApp
+            </button>
+          </div>
+        )}
+      </aside>
+    </div>
+  );
+}
