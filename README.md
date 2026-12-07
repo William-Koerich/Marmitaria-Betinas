@@ -1,6 +1,6 @@
-# 🍲 Marmitaria Betinas
+# 🍲 Marmitaria Betina
 
-Site de pedidos da Marmitaria Betinas, feito com **Next.js 15 + React 19 + Tailwind CSS 4**.
+Site de pedidos da Marmitaria Betina, feito com **Next.js 15 + React 19 + Tailwind CSS 4**.
 
 - **🍱 Marmitas:** cardápio da semana, por dia, com tamanhos P/M
 - **🍰 Pratos & Doces:** salgados, doces, bolos e tortas por encomenda
@@ -39,6 +39,17 @@ Exemplo de um dia:
 ```
 
 No mesmo arquivo você também muda os **preços das marmitas** (`tamanhos`), os **salgados e doces** (`categoriasPratos`), os **serviços de eventos** (`servicosEventos`), a **taxa de entrega**, o **horário de pedidos** e o **número do WhatsApp** (`config`).
+
+## 📸 Como adicionar fotos e vídeos de eventos
+
+Coloque os arquivos na pasta **`public/eventos`** e publique. Eles aparecem sozinhos na página de Eventos.
+
+- **Fotos:** JPG, PNG, WEBP, AVIF ou GIF. **Vídeos:** MP4 (recomendado), WEBM ou MOV
+- Fotos **HEIC** do iPhone não aparecem: converta para JPG antes
+- O **nome do arquivo vira a legenda**: `Casamento na praia.jpg`
+- Para escolher a **ordem**, comece com um número: `01-Mesa de doces.jpg`, `02-Buffet.mp4`
+- Prefira vídeos curtos: pelo site do GitHub o limite é de 25 MB por arquivo
+- Para remover, apague o arquivo da pasta
 
 As cores do site ficam em `app/globals.css`.
 
@@ -81,7 +92,10 @@ components/
   Carrinho.tsx          Pedido + envio para o WhatsApp
   CardapioSemana.tsx    Cards dos dias da semana
   CartaoProduto.tsx     Card de salgado/doce
+  GaleriaEventos.tsx    Galeria de fotos e vídeos
   FormEvento.tsx        Formulário de orçamento
   Header.tsx / Footer.tsx
+public/eventos/         ← 📸 Fotos e vídeos dos eventos
+lib/galeria.ts          Lê a pasta de fotos e vídeos
 lib/utils.ts            Formatar preço e link do WhatsApp
 ```

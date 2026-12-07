@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useCarrinho } from "./CarrinhoContext";
 import Quantidade from "./Quantidade";
 import { config } from "@/data/cardapio";
-import { formatarPreco, linkWhatsApp } from "@/lib/utils";
+import { formatarPreco, linkWhatsApp, temFreteGratis } from "@/lib/utils";
 
 const pagamentos = ["Pix", "Dinheiro", "Cartão (na entrega)"];
 
@@ -13,12 +13,14 @@ export default function Carrinho() {
   const [nome, setNome] = useState("");
   const [entrega, setEntrega] = useState<"entrega" | "retirada">("entrega");
   const [endereco, setEndereco] = useState("");
+  const [bairro, setBairro] = useState("");
   const [pagamento, setPagamento] = useState(pagamentos[0]);
   const [troco, setTroco] = useState("");
   const [obs, setObs] = useState("");
   const [erro, setErro] = useState("");
 
-  const taxa = entrega === "entrega" ? config.taxaEntrega : 0;
+  const freteGratis = entrega === "entrega" && temFreteGratis(bairro);
+  const taxa = entrega === "entrega" && !freteGratis ? config.taxaEntrega : 0;
   const totalFinal = total + taxa;
 
   const marmitas = itens.filter((i) => i.tipo === "marmita");
@@ -27,6 +29,7 @@ export default function Carrinho() {
   function enviar() {
     if (!nome.trim()) return setErro("Por favor, informe seu nome.");
     if (entrega === "entrega" && !endereco.trim()) return setErro("Informe o endereço de entrega.");
+    if (entrega === "entrega" && !bairro.trim()) return setErro("Informe o bairro de entrega.");
     setErro("");
 
     const linhas: string[] = [];
@@ -52,9 +55,15 @@ export default function Carrinho() {
     linhas.push("");
     linhas.push(`Subtotal: ${formatarPreco(total)}`);
     if (taxa > 0) linhas.push(`Taxa de entrega: ${formatarPreco(taxa)}`);
+    if (freteGratis) linhas.push("Taxa de entrega: Grátis");
     linhas.push(`*TOTAL: ${formatarPreco(totalFinal)}*`);
     linhas.push("");
-    linhas.push(entrega === "entrega" ? `*🛵 Entrega:* ${endereco}` : "*🏠 Retirada no local*");
+    if (entrega === "entrega") {
+      linhas.push(`*🛵 Entrega:* ${endereco}`);
+      linhas.push(`*📍 Bairro:* ${bairro.trim()}`);
+    } else {
+      linhas.push("*🏠 Retirada no local*");
+    }
     linhas.push(`*💳 Pagamento:* ${pagamento}${pagamento === "Dinheiro" && troco ? ` (troco para ${troco})` : ""}`);
     if (obs.trim()) linhas.push(`*📝 Observações:* ${obs}`);
 
@@ -143,15 +152,32 @@ export default function Carrinho() {
                 </div>
 
                 {entrega === "entrega" && (
-                  <label className="block">
-                    <span className="text-sm font-bold">Endereço *</span>
-                    <input
-                      value={endereco}
-                      onChange={(e) => setEndereco(e.target.value)}
-                      className="mt-1 w-full rounded-xl border border-creme-escuro bg-white px-3 py-2.5 outline-tomate"
-                      placeholder="Rua, número, bairro"
-                    />
-                  </label>
+                  <>
+                    <label className="block">
+                      <span className="text-sm font-bold">Endereço *</span>
+                      <input
+                        value={endereco}
+                        onChange={(e) => setEndereco(e.target.value)}
+                        className="mt-1 w-full rounded-xl border border-creme-escuro bg-white px-3 py-2.5 outline-tomate"
+                        placeholder="Rua, número, complemento"
+                      />
+                    </label>
+                    <label className="block">
+                      <span className="text-sm font-bold">Bairro *</span>
+                      <input
+                        value={bairro}
+                        onChange={(e) => setBairro(e.target.value)}
+                        list="bairros-frete-gratis"
+                        className="mt-1 w-full rounded-xl border border-creme-escuro bg-white px-3 py-2.5 outline-tomate"
+                        placeholder="Qual é o seu bairro?"
+                      />
+                      <datalist id="bairros-frete-gratis">
+                        {config.bairrosFreteGratis.map((b) => (
+                          <option key={b} value={b} />
+                        ))}
+                      </datalist>
+                    </label>
+                  </>
                 )}
 
                 <label className="block">
@@ -193,6 +219,12 @@ export default function Carrinho() {
 
         {itens.length > 0 && (
           <div className="border-t border-creme-escuro p-5 bg-white space-y-2">
+            {freteGratis && (
+              <div className="flex justify-between text-sm font-bold text-oliva">
+                <span>Taxa de entrega</span>
+                <span>Grátis</span>
+              </div>
+            )}
             {taxa > 0 && (
               <div className="flex justify-between text-sm text-cafe-claro">
                 <span>Taxa de entrega</span>

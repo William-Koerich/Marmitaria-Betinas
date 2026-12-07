@@ -1,5 +1,5 @@
 /* =====================================================================
-   🍲  CARDÁPIO DA MARMITARIA BETINAS
+   🍲  CARDÁPIO DA MARMITARIA BETINA
    ---------------------------------------------------------------------
    Este é o ÚNICO arquivo que você precisa editar no dia a dia.
 
@@ -15,7 +15,7 @@
 // ⚙️ CONFIGURAÇÕES GERAIS
 // ---------------------------------------------------------------------
 export const config = {
-  nome: "Marmitaria Betinas",
+  nome: "Marmitaria Betina",
   slogan: "Comida caseira feita com carinho",
   // WhatsApp que recebe os pedidos (somente números, com 55 + DDD)
   whatsapp: "5547992482927",
@@ -23,7 +23,8 @@ export const config = {
   cidade: "Santa Catarina",
   horarioPedidos: "Pedidos até as 10h do dia da entrega",
   taxaEntrega: 5.0, // coloque 0 para entrega grátis
-  instagram: "", // ex: "marmitariabetinas" (deixe vazio para esconder)
+  bairrosFreteGratis: ["Itoupavazinha"], // bairros que não pagam taxa de entrega
+  instagram: "", // ex: "marmitariabetina" (deixe vazio para esconder)
 };
 
 // ---------------------------------------------------------------------

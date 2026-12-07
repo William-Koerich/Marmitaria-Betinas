@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { servicosEventos, config } from "@/data/cardapio";
 import { formatarPreco } from "@/lib/utils";
+import { listarGaleria } from "@/lib/galeria";
+import GaleriaEventos from "@/components/GaleriaEventos";
 import FormEvento from "@/components/FormEvento";
 
 export const metadata: Metadata = { title: `Eventos e Buffet — ${config.nome}` };
@@ -27,6 +29,8 @@ export default function EventosPage() {
           </div>
         ))}
       </div>
+
+      <GaleriaEventos midias={listarGaleria()} />
 
       <FormEvento />
     </div>

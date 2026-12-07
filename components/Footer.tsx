@@ -12,7 +12,7 @@ export default function Footer() {
         </div>
         <div className="sm:text-right space-y-2">
           <a
-            href={linkWhatsApp("Olá! Vim pelo site da Marmitaria Betinas 😊")}
+            href={linkWhatsApp("Olá! Vim pelo site da Marmitaria Betina 😊")}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 rounded-full bg-[#25D366] text-white font-bold px-5 py-2.5 hover:brightness-95"

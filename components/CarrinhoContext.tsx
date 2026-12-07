@@ -24,7 +24,7 @@ type CarrinhoCtx = {
 };
 
 const Ctx = createContext<CarrinhoCtx | null>(null);
-const STORAGE_KEY = "betinas-carrinho";
+const STORAGE_KEY = "betina-carrinho";
 
 export function CarrinhoProvider({ children }: { children: ReactNode }) {
   const [itens, setItens] = useState<ItemCarrinho[]>([]);
