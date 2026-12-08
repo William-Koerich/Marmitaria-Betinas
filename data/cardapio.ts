@@ -24,6 +24,7 @@ export const config = {
   horarioPedidos: "Pedidos até as 10h do dia da entrega",
   taxaEntrega: 5.0, // coloque 0 para entrega grátis
   bairrosFreteGratis: ["Itoupavazinha"], // bairros que não pagam taxa de entrega
+  freteGratisAPartirDe: 5, // pedidos com essa quantidade de marmitas ou mais não pagam entrega
   instagram: "", // ex: "marmitariabetina" (deixe vazio para esconder)
 };
 

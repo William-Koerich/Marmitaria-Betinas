@@ -19,11 +19,13 @@ export default function Carrinho() {
   const [obs, setObs] = useState("");
   const [erro, setErro] = useState("");
 
-  const freteGratis = entrega === "entrega" && temFreteGratis(bairro);
+  const marmitas = itens.filter((i) => i.tipo === "marmita");
+  const qtdMarmitas = marmitas.reduce((s, i) => s + i.quantidade, 0);
+  const freteGratis =
+    entrega === "entrega" && (temFreteGratis(bairro) || qtdMarmitas >= config.freteGratisAPartirDe);
   const taxa = entrega === "entrega" && !freteGratis ? config.taxaEntrega : 0;
   const totalFinal = total + taxa;
 
-  const marmitas = itens.filter((i) => i.tipo === "marmita");
   const pratos = itens.filter((i) => i.tipo === "prato");
 
   function enviar() {
