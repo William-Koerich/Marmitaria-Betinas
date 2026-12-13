@@ -53,7 +53,7 @@ export const cardapioSemana = [
     dia: "Segunda",
     data: "14/12",
     pratos: [
-      { nome: "Sassami no creme de milho + Carne de panela", descricao: "Arroz, feijão, macarrão, farofa, batata de forno, sassami no creme de milho, carne de panela e salada." },
+      { nome: "Frango assado no forno + Carne de panela", descricao: "Arroz, feijão, macarrão, farofa, batata de forno, frango assado no forno, carne de panela e salada." },
     ],
   },
   {
