@@ -5,7 +5,7 @@ import { useCarrinho } from "./CarrinhoContext";
 import Quantidade from "./Quantidade";
 import PagamentoPix from "./PagamentoPix";
 import { config } from "@/data/cardapio";
-import { formatarPreco, linkWhatsApp, temFreteGratis } from "@/lib/utils";
+import { calcularTaxa, formatarPreco, linkWhatsApp } from "@/lib/utils";
 
 const pagamentos = ["Pix", "Dinheiro", "Cartão (na entrega)"];
 
@@ -22,9 +22,7 @@ export default function Carrinho() {
 
   const marmitas = itens.filter((i) => i.tipo === "marmita");
   const qtdMarmitas = marmitas.reduce((s, i) => s + i.quantidade, 0);
-  const freteGratis =
-    entrega === "entrega" && (temFreteGratis(bairro) || qtdMarmitas >= config.freteGratisAPartirDe);
-  const taxa = entrega === "entrega" && !freteGratis ? config.taxaEntrega : 0;
+  const { taxa, gratis: freteGratis } = calcularTaxa({ entrega, bairro, qtdMarmitas });
   const totalFinal = total + taxa;
 
   const pratos = itens.filter((i) => i.tipo === "prato");
@@ -75,6 +73,23 @@ export default function Carrinho() {
     }
 
     window.open(linkWhatsApp(linhas.join("\n")), "_blank");
+
+    // Registra o pedido no painel (se falhar, o pedido pelo WhatsApp segue normal)
+    fetch("/api/pedidos", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      keepalive: true,
+      body: JSON.stringify({
+        nome,
+        entrega,
+        endereco,
+        bairro,
+        pagamento,
+        troco: pagamento === "Dinheiro" ? troco : "",
+        obs,
+        itens: itens.map(({ chave, tipo, nome, detalhe, quantidade }) => ({ chave, tipo, nome, detalhe, quantidade })),
+      }),
+    }).catch(() => {});
   }
 
   if (!aberto) return null;

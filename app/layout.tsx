@@ -1,9 +1,5 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { CarrinhoProvider } from "@/components/CarrinhoContext";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
-import Carrinho from "@/components/Carrinho";
 import { config } from "@/data/cardapio";
 
 export const metadata: Metadata = {
@@ -23,12 +19,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body className="min-h-screen flex flex-col antialiased">
-        <CarrinhoProvider>
-          <Header />
-          <main className="flex-1">{children}</main>
-          <Footer />
-          <Carrinho />
-        </CarrinhoProvider>
+        {children}
       </body>
     </html>
   );
