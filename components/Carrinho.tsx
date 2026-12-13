@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useCarrinho } from "./CarrinhoContext";
 import Quantidade from "./Quantidade";
+import PagamentoPix from "./PagamentoPix";
 import { config } from "@/data/cardapio";
 import { formatarPreco, linkWhatsApp, temFreteGratis } from "@/lib/utils";
 
@@ -68,6 +69,10 @@ export default function Carrinho() {
     }
     linhas.push(`*💳 Pagamento:* ${pagamento}${pagamento === "Dinheiro" && troco ? ` (troco para ${troco})` : ""}`);
     if (obs.trim()) linhas.push(`*📝 Observações:* ${obs}`);
+    if (pagamento === "Pix") {
+      linhas.push("");
+      linhas.push("_📎 Segue o comprovante do Pix._");
+    }
 
     window.open(linkWhatsApp(linhas.join("\n")), "_blank");
   }
@@ -195,6 +200,8 @@ export default function Carrinho() {
                   </select>
                 </label>
 
+                {pagamento === "Pix" && <PagamentoPix valor={totalFinal} />}
+
                 {pagamento === "Dinheiro" && (
                   <input
                     value={troco}
@@ -237,6 +244,11 @@ export default function Carrinho() {
               <span>Total</span>
               <span>{formatarPreco(totalFinal)}</span>
             </div>
+            {pagamento === "Pix" && (
+              <p className="text-xs font-bold text-tomate">
+                📎 Depois de pagar, envie o comprovante do Pix na conversa do WhatsApp.
+              </p>
+            )}
             {erro && <p className="text-sm text-tomate font-bold">{erro}</p>}
             <button
               onClick={enviar}

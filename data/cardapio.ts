@@ -25,6 +25,11 @@ export const config = {
   taxaEntrega: 5.0, // coloque 0 para entrega grátis
   bairrosFreteGratis: ["Itoupavazinha"], // bairros que não pagam taxa de entrega
   freteGratisAPartirDe: 5, // pedidos com essa quantidade de marmitas ou mais não pagam entrega
+  pix: {
+    chave: "5ccc032a-94a6-4570-97ab-f8f34e8ead21",
+    nomeRecebedor: "Marmitaria Betina", // até 25 letras, sem acento
+    cidade: "Blumenau", // até 15 letras, sem acento
+  },
   instagram: "", // ex: "marmitariabetina" (deixe vazio para esconder)
 };
 
@@ -32,7 +37,7 @@ export const config = {
 // 🍱 MARMITAS — CARDÁPIO DA SEMANA (mude toda semana!)
 // ---------------------------------------------------------------------
 export const semana = {
-  titulo: "Cardápio de 07/12 a 11/12",
+  titulo: "Cardápio de 14/12 a 18/12",
   observacao: "Todas as marmitas acompanham arroz, feijão e salada.",
 };
 
@@ -46,37 +51,37 @@ export const tamanhos = [
 export const cardapioSemana = [
   {
     dia: "Segunda",
-    data: "07/12",
+    data: "14/12",
     pratos: [
-      { nome: "Sassami na mostarda + Linguicinha assada", descricao: "Arroz, feijão preto, macarrão, farofa, batata sauté, sassami na mostarda chapeado, linguicinha assada de forno e salada." },
+      { nome: "Sassami no creme de milho + Carne de panela", descricao: "Arroz, feijão, macarrão, farofa, batata de forno, sassami no creme de milho, carne de panela e salada." },
     ],
   },
   {
     dia: "Terça",
-    data: "08/12",
+    data: "15/12",
     pratos: [
-      { nome: "Coxa e sobrecoxa assada + Carne de panela", descricao: "Arroz, feijão preto, macarrão ao molho vermelho, coxa e sobrecoxa sem osso assada, carne de panela com batata e cenoura e salada." },
+      { nome: "Sobrecoxa frita + Linguicinha", descricao: "Arroz, feijão, macarrão ao alho e óleo, bolinho de arroz, sobrecoxa sem osso frita, linguicinha e salada." },
     ],
   },
   {
     dia: "Quarta",
-    data: "09/12",
+    data: "16/12",
     pratos: [
-      { nome: "Strogonoff de frango + Bisteca suína", descricao: "Arroz, feijão carioca, macarrão alho e óleo, purê de batata, strogonoff de frango, bisteca suína chapeada e salada." },
+      { nome: "Strogonoff de frango + Bisteca suína empanada", descricao: "Arroz, feijão, macarrão, purê de batata, strogonoff de frango, bisteca suína empanada e salada." },
     ],
   },
   {
     dia: "Quinta",
-    data: "10/12",
+    data: "17/12",
     pratos: [
-      { nome: "Sobrecoxa de panela + Calabresa acebolada", descricao: "Arroz, feijão carioca, polenta com molho, aipim, sobrecoxa de panela, calabresa na chapa com cebola e salada." },
+      { nome: "Torta de frango + Costelinha suína", descricao: "Arroz, feijão, macarrão, torta de frango, aipim, costelinha suína e salada." },
     ],
   },
   {
     dia: "Sexta",
-    data: "11/12",
+    data: "18/12",
     pratos: [
-      { nome: "Carne de gado assada + Linguicinha de forno", descricao: "Arroz, feijão preto, macarrão ao molho branco, farofa, aipim frito, carne de gado assada de forno, linguicinha de forno e salada." },
+      { nome: "Carne de gado assada + Linguicinha de frango", descricao: "Arroz, feijão, macarrão ao molho pomodoro, farofa, bolinho de feijão, carne de gado assada de forno, linguicinha de frango e salada." },
     ],
   },
 ];

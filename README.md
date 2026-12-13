@@ -38,7 +38,7 @@ Exemplo de um dia:
 },
 ```
 
-No mesmo arquivo você também muda os **preços das marmitas** (`tamanhos`), os **salgados e doces** (`categoriasPratos`), os **serviços de eventos** (`servicosEventos`), a **taxa de entrega**, o **horário de pedidos** e o **número do WhatsApp** (`config`).
+No mesmo arquivo você também muda os **preços das marmitas** (`tamanhos`), os **salgados e doces** (`categoriasPratos`), os **serviços de eventos** (`servicosEventos`), a **taxa de entrega** e o **frete grátis**, a **chave Pix**, o **horário de pedidos** e o **número do WhatsApp** (`config`).
 
 ## 📸 Como adicionar fotos e vídeos de eventos
 
