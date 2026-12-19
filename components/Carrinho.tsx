@@ -6,6 +6,8 @@ import Quantidade from "./Quantidade";
 import PagamentoPix from "./PagamentoPix";
 import { config } from "@/data/cardapio";
 import { calcularTaxa, formatarPreco, linkWhatsApp } from "@/lib/utils";
+import { diaDaChave, motivoEncerrado } from "@/lib/prazo";
+import { useAgora } from "./useAgora";
 
 const pagamentos = ["Pix", "Dinheiro", "Cartão (na entrega)"];
 
@@ -19,6 +21,15 @@ export default function Carrinho() {
   const [troco, setTroco] = useState("");
   const [obs, setObs] = useState("");
   const [erro, setErro] = useState("");
+  // Depois de enviar, o carrinho é limpo e mostramos a confirmação (com o Pix, se for o caso)
+  const [enviado, setEnviado] = useState<{ link: string; total: number; pix: boolean } | null>(null);
+  const agora = useAgora();
+
+  /** Marmitas de dias que já não aceitam pedido (passou das 10h ou o dia já foi) */
+  const encerrado = (chave: string) => {
+    const dia = diaDaChave(chave);
+    return dia && agora ? motivoEncerrado(dia.data, agora) : null;
+  };
 
   const marmitas = itens.filter((i) => i.tipo === "marmita");
   const qtdMarmitas = marmitas.reduce((s, i) => s + i.quantidade, 0);
@@ -31,6 +42,9 @@ export default function Carrinho() {
     if (!nome.trim()) return setErro("Por favor, informe seu nome.");
     if (entrega === "entrega" && !endereco.trim()) return setErro("Informe o endereço de entrega.");
     if (entrega === "entrega" && !bairro.trim()) return setErro("Informe o bairro de entrega.");
+    if (marmitas.some((i) => encerrado(i.chave))) {
+      return setErro("Seu pedido tem marmitas de um dia que não aceita mais pedidos. Remova-as para continuar.");
+    }
     setErro("");
 
     const linhas: string[] = [];
@@ -72,7 +86,8 @@ export default function Carrinho() {
       linhas.push("_📎 Segue o comprovante do Pix._");
     }
 
-    window.open(linkWhatsApp(linhas.join("\n")), "_blank");
+    const link = linkWhatsApp(linhas.join("\n"));
+    window.open(link, "_blank");
 
     // Registra o pedido no painel (se falhar, o pedido pelo WhatsApp segue normal)
     fetch("/api/pedidos", {
@@ -90,6 +105,11 @@ export default function Carrinho() {
         itens: itens.map(({ chave, tipo, nome, detalhe, quantidade }) => ({ chave, tipo, nome, detalhe, quantidade })),
       }),
     }).catch(() => {});
+
+    setEnviado({ link, total: totalFinal, pix: pagamento === "Pix" });
+    limpar();
+    setObs("");
+    setTroco("");
   }
 
   if (!aberto) return null;
@@ -111,7 +131,28 @@ export default function Carrinho() {
         </div>
 
         <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5">
-          {itens.length === 0 ? (
+          {itens.length === 0 && enviado ? (
+            <div className="space-y-4 py-6">
+              <div className="text-center">
+                <p className="text-5xl mb-3">✅</p>
+                <p className="text-xl font-extrabold">Pedido enviado!</p>
+                <p className="text-cafe-claro text-sm mt-1">Termine de enviar a mensagem na conversa do WhatsApp.</p>
+                <a href={enviado.link} target="_blank" className="mt-2 inline-block text-sm font-bold text-tomate underline">
+                  O WhatsApp não abriu? Toque aqui
+                </a>
+              </div>
+              {enviado.pix && <PagamentoPix valor={enviado.total} />}
+              <button
+                onClick={() => {
+                  setEnviado(null);
+                  setAberto(false);
+                }}
+                className="w-full rounded-full border-2 border-cafe/20 py-2.5 font-bold"
+              >
+                Fazer um novo pedido
+              </button>
+            </div>
+          ) : itens.length === 0 ? (
             <div className="text-center py-16">
               <p className="text-5xl mb-3">🍽️</p>
               <p className="font-bold">Seu pedido está vazio</p>
@@ -126,6 +167,9 @@ export default function Carrinho() {
                       <div>
                         <p className="font-bold leading-tight">{i.nome}</p>
                         <p className="text-xs text-cafe-claro">{i.detalhe}</p>
+                        {encerrado(i.chave) && (
+                          <p className="mt-1 text-xs font-bold text-tomate">⏰ {encerrado(i.chave)} — remova este item</p>
+                        )}
                       </div>
                       <button
                         onClick={() => remover(i.chave)}

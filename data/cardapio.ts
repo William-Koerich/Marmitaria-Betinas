@@ -22,6 +22,7 @@ export const config = {
   whatsappExibicao: "(47) 99248-2927",
   cidade: "Santa Catarina",
   horarioPedidos: "Pedidos até as 10h do dia da entrega",
+  horaLimitePedidos: 10, // depois dessa hora (de Brasília) não aceita marmita para o mesmo dia
   taxaEntrega: 5.0, // coloque 0 para entrega grátis
   bairrosFreteGratis: ["Itoupavazinha"], // bairros que não pagam taxa de entrega
   freteGratisAPartirDe: 5, // pedidos com essa quantidade de marmitas ou mais não pagam entrega

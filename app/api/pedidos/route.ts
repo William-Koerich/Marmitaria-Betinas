@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { categoriasPratos, tamanhos } from "@/data/cardapio";
 import { calcularTaxa, formatarPreco, hojeISO } from "@/lib/utils";
 import { supabaseAdmin, TABELA_PEDIDOS } from "@/lib/supabase";
+import { agoraBrasilia, diaDaChave, motivoEncerrado } from "@/lib/prazo";
 
 /* Recebe o pedido que o cliente envia pelo site (o mesmo que vai para o WhatsApp)
    e registra no painel como "Novo". Os preços são recalculados aqui, sem confiar no navegador. */
@@ -31,6 +32,7 @@ export async function POST(req: Request) {
   }
 
   const produtos = categoriasPratos.flatMap((c) => c.itens);
+  const agora = agoraBrasilia();
   const marmitas: Record<string, number> = {};
   const linhas: string[] = [];
   let subtotal = 0;
@@ -42,6 +44,9 @@ export async function POST(req: Request) {
 
     let preco: number | undefined;
     if (item.tipo === "marmita") {
+      const dia = diaDaChave(chave);
+      const motivo = dia ? motivoEncerrado(dia.data, agora) : "Dia não encontrado no cardápio";
+      if (motivo) return NextResponse.json({ erro: motivo }, { status: 400 });
       const t = tamanhos.find((x) => x.id === chave.split("-").pop());
       if (t) {
         preco = t.preco;

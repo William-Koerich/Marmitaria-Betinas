@@ -5,10 +5,24 @@ import { cardapioSemana, tamanhos } from "@/data/cardapio";
 import { disponiveis, formatarPreco } from "@/lib/utils";
 import { useCarrinho } from "./CarrinhoContext";
 import Quantidade from "./Quantidade";
+import { useAgora } from "./useAgora";
+import { motivoEncerrado } from "@/lib/prazo";
 
 type Prato = { nome: string; descricao?: string; disponivel?: boolean };
 
-function CartaoPrato({ dia, data, prato, indice }: { dia: string; data: string; prato: Prato; indice: number }) {
+function CartaoPrato({
+  dia,
+  data,
+  prato,
+  indice,
+  encerrado,
+}: {
+  dia: string;
+  data: string;
+  prato: Prato;
+  indice: number;
+  encerrado: string | null;
+}) {
   const { adicionar, setAberto } = useCarrinho();
   const [tamanho, setTamanho] = useState(tamanhos[1]?.id ?? tamanhos[0].id);
   const [qtd, setQtd] = useState(1);
@@ -36,6 +50,11 @@ function CartaoPrato({ dia, data, prato, indice }: { dia: string; data: string; 
     <div className="rounded-2xl bg-creme p-4">
       <p className="font-extrabold text-lg leading-tight">{prato.nome}</p>
       {prato.descricao && <p className="text-sm text-cafe-claro mt-1">{prato.descricao}</p>}
+
+      {encerrado ? (
+        <p className="mt-3 rounded-xl bg-creme-escuro px-3 py-2 text-sm font-bold text-cafe-claro">⏰ {encerrado}</p>
+      ) : (
+        <>
 
       <div className="mt-3 flex flex-wrap gap-2">
         {tamanhos.map((tm) => (
@@ -67,25 +86,32 @@ function CartaoPrato({ dia, data, prato, indice }: { dia: string; data: string; 
           Ver meu pedido
         </button>
       )}
+        </>
+      )}
     </div>
   );
 }
 
 export default function CardapioSemana() {
+  const agora = useAgora();
   return (
     <div className="mt-10 grid gap-5 md:grid-cols-2">
       {cardapioSemana.map((d) => {
         const pratos = disponiveis(d.pratos as Prato[]);
         if (pratos.length === 0) return null;
+        const encerrado = agora ? motivoEncerrado(d.data, agora) : null;
         return (
           <section key={d.dia} className="rounded-3xl bg-white p-5 shadow-sm">
             <div className="flex items-baseline justify-between mb-3">
               <h2 className="text-2xl font-extrabold">{d.dia}</h2>
-              <span className="text-sm font-bold text-cafe-claro">{d.data}</span>
+              <span className="text-sm font-bold text-cafe-claro">
+                {encerrado ? "Encerrado • " : ""}
+                {d.data}
+              </span>
             </div>
             <div className="space-y-3">
               {pratos.map((p, i) => (
-                <CartaoPrato key={p.nome} dia={d.dia} data={d.data} prato={p} indice={i} />
+                <CartaoPrato key={p.nome} dia={d.dia} data={d.data} prato={p} indice={i} encerrado={encerrado} />
               ))}
             </div>
           </section>
