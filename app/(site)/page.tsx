@@ -1,13 +1,17 @@
 import Link from "next/link";
-import { config, semana } from "@/data/cardapio";
+import { config } from "@/data/cardapio";
+import { tituloCardapio } from "@/lib/prazo";
+import { cardapioAtualSeguro } from "@/lib/cardapio-db";
 
-const opcoes = [
+export const revalidate = 300;
+
+const opcoesBase = [
   {
     href: "/marmitas",
     emoji: "🍱",
     titulo: "Marmitas",
     texto: "Almoço caseiro todo dia. Confira o cardápio da semana e monte seu pedido.",
-    destaque: semana.titulo,
+    destaque: "",
     cor: "from-tomate to-tomate-escuro",
   },
   {
@@ -28,7 +32,11 @@ const opcoes = [
   },
 ];
 
-export default function Home() {
+export default async function Home() {
+  const dias = await cardapioAtualSeguro();
+  const opcoes = opcoesBase.map((o) =>
+    o.href === "/marmitas" ? { ...o, destaque: dias.length ? tituloCardapio(dias.map((d) => d.data)) : "Cardápio em breve" } : o
+  );
   return (
     <div className="mx-auto max-w-5xl px-4">
       <section className="text-center py-14 sm:py-20">

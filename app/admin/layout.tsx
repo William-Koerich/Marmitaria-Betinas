@@ -16,10 +16,16 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <header className="sticky top-0 z-30 bg-cafe text-creme print:hidden">
         <div className="mx-auto max-w-5xl px-4 h-14 flex items-center justify-between gap-3">
           <Link href="/admin" className="font-titulo text-lg font-extrabold">
-            🍲 Painel {config.nome}
+            🍲 Painel<span className="hidden md:inline"> {config.nome}</span>
           </Link>
           {ok && (
             <nav className="flex items-center gap-1 text-sm font-bold">
+              <Link href="/admin" className="rounded-full px-3 py-1.5 hover:bg-white/10">
+                Pedidos
+              </Link>
+              <Link href="/admin/cardapio" className="rounded-full px-3 py-1.5 hover:bg-white/10">
+                🍱 Cardápio
+              </Link>
               <Link href="/admin/novo" className="rounded-full bg-tomate px-3 py-1.5 hover:bg-tomate-escuro">
                 + Novo<span className="hidden sm:inline"> pedido</span>
               </Link>

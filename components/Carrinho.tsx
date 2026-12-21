@@ -6,7 +6,7 @@ import Quantidade from "./Quantidade";
 import PagamentoPix from "./PagamentoPix";
 import { config } from "@/data/cardapio";
 import { calcularTaxa, formatarPreco, linkWhatsApp } from "@/lib/utils";
-import { diaDaChave, motivoEncerrado } from "@/lib/prazo";
+import { dataDaChave, motivoEncerrado } from "@/lib/prazo";
 import { useAgora } from "./useAgora";
 
 const pagamentos = ["Pix", "Dinheiro", "Cartão (na entrega)"];
@@ -27,8 +27,10 @@ export default function Carrinho() {
 
   /** Marmitas de dias que já não aceitam pedido (passou das 10h ou o dia já foi) */
   const encerrado = (chave: string) => {
-    const dia = diaDaChave(chave);
-    return dia && agora ? motivoEncerrado(dia.data, agora) : null;
+    if (!chave.startsWith("marmita-")) return null;
+    const data = dataDaChave(chave);
+    if (!data) return "Item de um cardápio antigo";
+    return agora ? motivoEncerrado(data, agora) : null;
   };
 
   const marmitas = itens.filter((i) => i.tipo === "marmita");

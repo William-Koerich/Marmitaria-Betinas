@@ -1,7 +1,8 @@
 /* =====================================================================
    🍲  CARDÁPIO DA MARMITARIA BETINA
    ---------------------------------------------------------------------
-   Este é o ÚNICO arquivo que você precisa editar no dia a dia.
+   Preços, salgados, doces e configurações do site.
+   O cardápio da semana das marmitas é cadastrado no painel (/admin/cardapio).
 
    ✏️  Como alterar:
    - Troque os textos entre aspas "assim".
@@ -35,56 +36,15 @@ export const config = {
 };
 
 // ---------------------------------------------------------------------
-// 🍱 MARMITAS — CARDÁPIO DA SEMANA (mude toda semana!)
+// 🍱 MARMITAS
 // ---------------------------------------------------------------------
-export const semana = {
-  titulo: "Cardápio de 14/12 a 18/12",
-  observacao: "Todas as marmitas acompanham arroz, feijão e salada.",
-};
+// O CARDÁPIO DA SEMANA agora é cadastrado no painel: /admin/cardapio
+export const observacaoMarmitas = "Todas as marmitas acompanham arroz, feijão e salada.";
 
 // Tamanhos e preços das marmitas
 export const tamanhos = [
   { id: "p", nome: "Pequena (P)", descricao: "aprox. 550g + salada", preco: 18.0 },
   { id: "m", nome: "Média (M)", descricao: "aprox. 850g + salada", preco: 22.0 },
-];
-
-// Um bloco por dia. Cada dia pode ter 1 ou mais opções de prato.
-export const cardapioSemana = [
-  {
-    dia: "Segunda",
-    data: "14/12",
-    pratos: [
-      { nome: "Frango assado no forno + Carne de panela", descricao: "Arroz, feijão, macarrão, farofa, batata de forno, frango assado no forno, carne de panela e salada." },
-    ],
-  },
-  {
-    dia: "Terça",
-    data: "15/12",
-    pratos: [
-      { nome: "Sobrecoxa frita + Linguicinha", descricao: "Arroz, feijão, macarrão ao alho e óleo, bolinho de arroz, sobrecoxa sem osso frita, linguicinha e salada." },
-    ],
-  },
-  {
-    dia: "Quarta",
-    data: "16/12",
-    pratos: [
-      { nome: "Strogonoff de frango + Bisteca suína empanada", descricao: "Arroz, feijão, macarrão, purê de batata, strogonoff de frango, bisteca suína empanada e salada." },
-    ],
-  },
-  {
-    dia: "Quinta",
-    data: "17/12",
-    pratos: [
-      { nome: "Torta de frango + Costelinha suína", descricao: "Arroz, feijão, macarrão, torta de frango, aipim, costelinha suína e salada." },
-    ],
-  },
-  {
-    dia: "Sexta",
-    data: "18/12",
-    pratos: [
-      { nome: "Carne de gado assada + Linguicinha de frango", descricao: "Arroz, feijão, macarrão ao molho pomodoro, farofa, bolinho de feijão, carne de gado assada de forno, linguicinha de frango e salada." },
-    ],
-  },
 ];
 
 // ---------------------------------------------------------------------

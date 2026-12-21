@@ -35,6 +35,10 @@ export default function Footer() {
       </div>
       <p className="text-center text-xs opacity-60 pb-6">
         © {new Date().getFullYear()} {config.nome}
+        <span className="mx-2">•</span>
+        <a href="/admin" className="rounded-full border border-creme/40 px-3 py-1 hover:bg-white/10">
+          🔒 Painel
+        </a>
       </p>
     </footer>
   );

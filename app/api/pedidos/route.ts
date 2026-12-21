@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { categoriasPratos, tamanhos } from "@/data/cardapio";
 import { calcularTaxa, formatarPreco, hojeISO } from "@/lib/utils";
 import { supabaseAdmin, TABELA_PEDIDOS } from "@/lib/supabase";
-import { agoraBrasilia, diaDaChave, motivoEncerrado } from "@/lib/prazo";
+import { agoraBrasilia, dataDaChave, motivoEncerrado } from "@/lib/prazo";
+import { TABELA_CARDAPIO, type PratoDia } from "@/lib/cardapio-db";
 
 /* Recebe o pedido que o cliente envia pelo site (o mesmo que vai para o WhatsApp)
    e registra no painel como "Novo". Os preços são recalculados aqui, sem confiar no navegador. */
@@ -33,6 +34,12 @@ export async function POST(req: Request) {
 
   const produtos = categoriasPratos.flatMap((c) => c.itens);
   const agora = agoraBrasilia();
+
+  // Dias do cardápio citados no pedido, para conferir se existem
+  const datas = [...new Set(itensRecebidos.map((i) => dataDaChave(texto(i.chave, 120))).filter((d): d is string => !!d))];
+  const { data: diasCardapio } = datas.length
+    ? await supabaseAdmin().from(TABELA_CARDAPIO).select("data, pratos").in("data", datas)
+    : { data: [] as { data: string; pratos: PratoDia[] }[] };
   const marmitas: Record<string, number> = {};
   const linhas: string[] = [];
   let subtotal = 0;
@@ -44,8 +51,10 @@ export async function POST(req: Request) {
 
     let preco: number | undefined;
     if (item.tipo === "marmita") {
-      const dia = diaDaChave(chave);
-      const motivo = dia ? motivoEncerrado(dia.data, agora) : "Dia não encontrado no cardápio";
+      const data = dataDaChave(chave);
+      const indice = Number(chave.split("-")[4]);
+      const dia = diasCardapio?.find((d) => d.data === data);
+      const motivo = !data || !dia?.pratos[indice] ? "Prato não encontrado no cardápio" : motivoEncerrado(data, agora);
       if (motivo) return NextResponse.json({ erro: motivo }, { status: 400 });
       const t = tamanhos.find((x) => x.id === chave.split("-").pop());
       if (t) {

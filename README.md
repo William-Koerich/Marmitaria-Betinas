@@ -13,32 +13,16 @@ Não precisa de banco de dados nem de painel: o pedido fica salvo no navegador d
 
 ## ✏️ Como alterar o cardápio toda semana
 
-Tudo fica em **um único arquivo: `data/cardapio.ts`**.
+Pelo **painel**: entre em `/admin` (botão **🔒 Painel** no rodapé do site) → **🍱 Cardápio**.
 
-1. Abra `data/cardapio.ts`
-2. Mude o título da semana em `semana.titulo` (ex: `"Cardápio de 15/12 a 19/12"`)
-3. Em `cardapioSemana`, troque a `data` e os `pratos` de cada dia
-4. Salve. Se o site estiver na Vercel ligado ao GitHub, ele atualiza sozinho em ~1 minuto
+1. Escolha a semana (‹ Anterior / Próxima ›)
+2. Em cada dia, preencha o **nome do prato** e **o que vem na marmita** (um item por linha).
+   Dica: em **"Colar o cardápio inteiro"** você cola o texto do jeito que escreve no PDF e os dias são preenchidos sozinhos.
+3. Dia em branco fica fechado. Clique em **Salvar** — o site atualiza na hora.
 
-**Regras rápidas:**
-- Os textos ficam entre aspas: `"Feijoada"`
-- Os preços usam **ponto**: `22.90`
-- Para esconder um item sem apagar, use `disponivel: false`
-- Para adicionar um item, copie um bloco `{ ... }` e cole logo abaixo
+Pedidos de marmita para o mesmo dia são aceitos até as 10h (`horaLimitePedidos` em `data/cardapio.ts`).
 
-Exemplo de um dia:
-```ts
-{
-  dia: "Quarta",
-  data: "17/12",
-  pratos: [
-    { nome: "Lasanha à bolonhesa", descricao: "Com salada verde." },
-    { nome: "Opção leve: Frango grelhado", descricao: "Com legumes no vapor." },
-  ],
-},
-```
-
-No mesmo arquivo você também muda os **preços das marmitas** (`tamanhos`), os **salgados e doces** (`categoriasPratos`), os **serviços de eventos** (`servicosEventos`), a **taxa de entrega** e o **frete grátis**, a **chave Pix**, o **horário de pedidos** e o **número do WhatsApp** (`config`).
+Em **`data/cardapio.ts`** você também muda os **preços das marmitas** (`tamanhos`), os **salgados e doces** (`categoriasPratos`), os **serviços de eventos** (`servicosEventos`), a **taxa de entrega** e o **frete grátis**, a **chave Pix**, o **horário de pedidos** e o **número do WhatsApp** (`config`).
 
 ## 📸 Como adicionar fotos e vídeos de eventos
 
@@ -81,7 +65,7 @@ A partir daí, cada alteração salva no GitHub (como a troca do cardápio) atua
 ## 📁 Estrutura
 
 ```
-data/cardapio.ts        ← 👈 O CARDÁPIO (edite aqui)
+data/cardapio.ts        ← Preços, salgados, doces e configurações
 app/
   page.tsx              Página inicial com as 3 opções
   marmitas/page.tsx     Cardápio da semana
