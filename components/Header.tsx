@@ -21,7 +21,7 @@ export default function Header() {
         <div className="flex items-center justify-between h-16">
           <Link href="/" className="flex items-center gap-2">
             <span className="text-2xl">🍲</span>
-            <span className="font-titulo text-xl font-extrabold text-tomate leading-none">
+            <span className="font-titulo text-lg sm:text-xl font-extrabold text-tomate leading-none">
               {config.nome}
             </span>
           </Link>
@@ -40,18 +40,26 @@ export default function Header() {
             ))}
           </nav>
 
-          <button
-            onClick={() => setAberto(true)}
-            className="relative flex items-center gap-2 rounded-full bg-cafe text-creme px-4 py-2 font-bold hover:bg-cafe-claro transition"
-            aria-label="Abrir pedido"
-          >
-            🛒 <span className="hidden sm:inline">Meu pedido</span>
-            {totalItens > 0 && (
-              <span className="absolute -top-2 -right-2 min-w-6 h-6 px-1 grid place-items-center rounded-full bg-tomate text-white text-xs">
-                {totalItens}
-              </span>
-            )}
-          </button>
+          <div className="flex shrink-0 items-center gap-2">
+            <Link
+              href="/admin"
+              className="flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border-2 border-cafe px-3 py-1.5 font-bold text-cafe hover:bg-cafe hover:text-creme transition"
+            >
+              🔒 Painel
+            </Link>
+            <button
+              onClick={() => setAberto(true)}
+              className="relative flex items-center gap-2 rounded-full bg-cafe text-creme px-4 py-2 font-bold hover:bg-cafe-claro transition"
+              aria-label="Abrir pedido"
+            >
+              🛒 <span className="hidden sm:inline">Meu pedido</span>
+              {totalItens > 0 && (
+                <span className="absolute -top-2 -right-2 min-w-6 h-6 px-1 grid place-items-center rounded-full bg-tomate text-white text-xs">
+                  {totalItens}
+                </span>
+              )}
+            </button>
+          </div>
         </div>
 
         {/* Navegação no celular */}
